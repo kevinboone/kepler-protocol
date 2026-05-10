@@ -1,6 +1,6 @@
 # The Kepler network protocol specification
 
-Version 0.1b, May 2026
+Version 0.1c, May 2026
 
 This document is placed in the public domain under the terms of the
 [Creative Commons CC0 1.0 Universal Public Domain Dedication](https://creativecommons.org/publicdomain/zero/1.0/).
@@ -151,7 +151,7 @@ request = absolute_URI last_cached language CRLF
 ### 2.3 Interpretation of last\_cached
 
 2.3.1 If the client maintains a cache, it MUST set the `last_cached` value so
-as to manage caching behaviour, as explained in the Cache control section XXX
+as to manage caching behaviour, as explained in the Cache control section 
 below. If the client does not cache, it MUST set `last_cached` to zero,
 or to '-1' if the end user has requested a forced reload of the document.
 
@@ -166,7 +166,7 @@ following the format defined in section 5.3.5 of the HTTP 1.1 specification
   expressly allows a server to substitute a language if the preferred
   ones are unavailable. 
 
-See also section 8: "Internationalization".
+See also section 8: "Internationalization", and 8.1.2 in particular.
 
 ## 3 Responses
 
@@ -258,6 +258,10 @@ And end-user client MUST warn the user.
 3.1.8 Where the response header contains a user prompt or an error message,
 the server SHOULD, in practicable, provide it in the user's prefer language,
 as signalled in the `language` value in the request.
+
+3.1.9 For the avoidance of doubt: error messages and input prompts must
+be encoded using UTF-8. The encoding of a body is indicated by the
+MIME type in the response header.
 
 ### 3.2 Status 10-19: Input expected
 
@@ -607,12 +611,16 @@ particular, both SHOULD ensure that the other party's certificate has not
 expired. 
 
 4.2.2 Servers and clients MUST accept both self-signed and CA-signed
-certificates.  Both SHOULD, however, take reasonable steps to detect unusual
-use of a certificate, such as a change in the certificate associated with a
-particular host. 
+certificates for the purposes of authentication.  Both SHOULD, however, take
+reasonable steps to detect unusual use of a certificate, such as a change in
+the certificate associated with a particular host. 
 
-4.2.2 An end-user client MAY proceed with a request if the server's certificate
+4.2.3 An end-user client MAY proceed with a request if the server's certificate
 is problematic in some way, but it SHOULD confirm this action with the user. 
+
+4.2.4 Notwithstanding 4.2.2, the fact that a server must accept self-signed
+certificates for _authentication_ does not preclude it using issuer
+information for _authorization_.
 
 ### 4.3 Minimum version requirements
 
@@ -634,9 +642,10 @@ SHOULD notify the user of such an occurrence.
 without SNI. 
 
 4.5.2 A Kepler server that supports TLS must not change its behaviour according
-to whether the client provides SNI.
+to whether the client provides SNI, except insofar as certificate exchange is
+concerned.
 
-4.5.2 A Kepler client MAY provide SNI, but it is not required to. 
+4.5.3 A Kepler client MAY provide SNI, but it is not required to. 
 
 ### 4.6 Non-equivalence of URIs
 
@@ -657,7 +666,10 @@ is certain (e.g., by matching checksums) that they relate to the same document.
 
 4.7.1 If an end-user client makes a request using the encrypted `keplers`
 protocol, it MUST NOT make further requests arising from that request
-using any plaintext protocol. 
+using any plaintext protocol without warning the user.
+
+4.7.2 For the avoidance of doubt: 4.7.1 applies when the client receives
+a redirection from a TLS-encrypted resource to a plaintext resource. 
 
 ## 5 Proxies
 

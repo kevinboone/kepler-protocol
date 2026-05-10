@@ -185,6 +185,13 @@ man-in-the-middle attacks and other kinds of certificate abuse.  It is
 recommended, of course, but implementation is awkward, and represents a privacy
 hazard, because of the user-specific data that has to be retained.
 
+4.2.4 The purpose of this provision is to clarify that, although a server
+should not reject a client's connection attempt on the basis of
+the certificate issuer, that does not mean that all certificates are
+equal. When deciding which documents or services to allow access to,
+a server is permitted to verify the issuer of a certificate which might,
+for example, be some institutional CA.
+
 4.3.1 The use of TLS 1.3 is highly recommended, but not mandatory.  At present,
 some platforms still do not have the infrastructure to support TLS 1.3.
 
@@ -192,7 +199,15 @@ some platforms still do not have the infrastructure to support TLS 1.3.
 supports TLS. Because Kepler allows for plaintext communication, it
 can not rely on SNI, because that is a feature of TLS. 
 
-4.5.2 In practice, Kepler servers will ignore SNI.
+4.5.2 The qualifier that the presence or absence of SNI should not change the
+behaviour "except insofar as certificate exchange is concerned" means
+that a server _might_ use SNI information to decide which server
+certificate to present to the client. If a server responds on multiple hostnames
+(in a virtual hosting configuration, for example), and the client verifies the hostname
+in the certificate, it will expect to see a certificate hostname that
+matches the hostname it used to make the request. It seems reasonable to relax the
+"no mandatory SNI" rule to cover this situation, since it will only ever
+apply to TLS connections.
 
 4.6.1 It would relieve pressure on a cache if a client or proxy _could_ assume
 that `kepler` and `keplers` URIs with the same path denoted the same
@@ -465,7 +480,12 @@ This provision is to make it easier to implement clients and servers.
 
 8.1.2 A client cannot omit the `language` value from the request and still
 comply with this specification: doing so would make the request
-impossible to parse. 
+impossible to parse. However, a client can express no preference by sending
+"?". Some users will be concerned that, in principle, providing a language
+preference will make a browser easier to fingerprint. So, while the
+specification does not mandate anything in this area, it might be advisable
+for a client to use "?" as the default, and leave the user to select
+as specific language only where necessary.
 
 8.1.3 This specification does not mandate a fall-back language. A server is not
 required to respond in English, for example, as a fall-back.

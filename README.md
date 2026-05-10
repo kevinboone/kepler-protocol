@@ -1,6 +1,6 @@
 # The Kepler protocol for Internet file transfer
 
-Version 0.1b, May 2026
+Version 0.1c, May 2026
 
 This document is placed in the public domain under the terms of the
 [Creative Commons CC0 1.0 Universal Public Domain Dedication](https://creativecommons.org/publicdomain/zero/1.0/).
